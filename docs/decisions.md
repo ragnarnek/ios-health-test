@@ -10,6 +10,8 @@ The test lives in its own git repository, not in the APP for all repository. It 
 app code or user data, so it can be a public GitHub repository, where macOS builds are free. The real app's code stays
 private.
 
+Arne chose a **public** repository for this test only (27. 11. 2026). The APP for all code is not pushed there.
+
 ## T3. Small details decided
 - Bundle id `com.appforall.healthtest`. AltStore and SideStore change it to each friend's own team when they sign.
 - iOS 16 or newer, iPhone only, portrait.
