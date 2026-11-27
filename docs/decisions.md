@@ -21,7 +21,8 @@ Arne chose a **public** repository for this test only (27. 11. 2026). The APP fo
   HealthKit entitlement. No certificate, key, Apple ID or password is used anywhere. AltStore/SideStore read the
   entitlement from this signature and re-sign with the friend's Apple ID.
 - The Xcode project is generated in the build from `project.yml` by XcodeGen, because an Xcode project file cannot be
-  made reliably without a Mac.
+  made reliably without a Mac. Arne approved XcodeGen (yonaskolb, MIT, about 10 MB) only inside the GitHub build,
+  not on his computer (27. 11. 2026).
 - The build runs only by hand (workflow_dispatch). The .ipa is kept 14 days as a workflow artifact.
 
 ## Risks before this stage (and how they are checked)
