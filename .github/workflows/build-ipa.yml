@@ -1,0 +1,48 @@
+# Builds HealthTest.ipa for AltStore / SideStore. Runs only when started by hand (Actions → Run workflow).
+# No certificate, key, Apple ID or password is used: the .ipa gets only an ad-hoc signature that carries the HealthKit
+# entitlement, and AltStore / SideStore re-sign it with the friend's own Apple ID (docs/decisions.md T3).
+name: Build HealthTest.ipa
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Make the Xcode project
+        run: xcodegen generate
+
+      - name: Build without signing
+        run: >-
+          xcodebuild -project HealthTest.xcodeproj -scheme HealthTest -configuration Release
+          -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO build
+
+      - name: Add the HealthKit entitlement and pack the .ipa
+        run: |
+          APP=build/Build/Products/Release-iphoneos/HealthTest.app
+          codesign --force --sign - --entitlements Support/HealthTest.entitlements "$APP"
+          echo "Entitlements in the finished app (must show com.apple.developer.healthkit):"
+          codesign -d --entitlements - "$APP"
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry HealthTest.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HealthTest-ipa
+          path: HealthTest.ipa
+          retention-days: 14
+          if-no-files-found: error
